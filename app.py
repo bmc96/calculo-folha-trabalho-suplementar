@@ -28,7 +28,7 @@ st.markdown(
 )
 
 st.title("Cálculo de Trabalho Suplementar")
-st.caption("v3 · Carrega a folha preenchada (PDF) e descarrega o Excel.")
+st.caption("Carrega a folha preenchada (PDF) e descarrega o Excel.")
 
 upload = st.file_uploader(
     "Folha de trabalho suplementar (PDF)",
@@ -76,18 +76,31 @@ else:
     cabecalho, periodos, detalhe, resumo, nome_base, excel, taxa = st.session_state.dados
 
     st.success(f"Processados {len(periodos)} períodos.")
-    st.markdown(
-        f'<div style="font-size:26px;font-weight:700;line-height:1.2;color:#1f77b4;">'
-        f'{escape(str(cabecalho["nome"]))}</div>'
-        f'<div style="font-size:18px;line-height:1.5;">'
-        f'Cód. {escape(str(cabecalho["cod"]))} · C. Custo {escape(str(cabecalho["ccusto"]))} · '
-        f'{escape(str(cabecalho["cat"]))} · {escape(str(cabecalho["mes"]))}</div>',
-        unsafe_allow_html=True,
-    )
+
+    col_cabecalho, col_descarregar = st.columns([5, 1])
+    with col_cabecalho:
+        st.markdown(
+            f'<div style="background-color:#000000;color:#ffffff;padding:16px 20px;border-radius:6px;">'
+            f'<div style="font-size:26px;font-weight:700;line-height:1.2;">'
+            f'{escape(str(cabecalho["nome"]))}</div>'
+            f'<div style="font-size:20px;line-height:1.5;">'
+            f'Cód. {escape(str(cabecalho["cod"]))} · C. Custo {escape(str(cabecalho["ccusto"]))} · '
+            f'{escape(str(cabecalho["cat"]))} · {escape(str(cabecalho["mes"]))}</div></div>',
+            unsafe_allow_html=True,
+        )
+    with col_descarregar:
+        st.download_button(
+            "📥 Excel (.xlsx)",
+            data=excel.getvalue(),
+            file_name=f"{nome_base}.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            width="stretch",
+        )
 
     st.subheader("Resumo")
+    resumo_visivel = resumo[resumo["Horas"].abs() >= 1e-9]
     st.dataframe(
-        resumo.style.format(
+        resumo_visivel.style.format(
             {"% da Taxa Horaria": "{:.2%}", "Horas": "{:.3f}", "Valor (€)": "{:.2f} €"},
             na_rep="—",
         ),
@@ -109,11 +122,3 @@ else:
         formatos = {c: "{:.3f}" for c in
                     ["Horas total", "Horas diurnas", "Horas noturnas"] + motor.COLUNAS_PAGAMENTO}
         st.dataframe(mostrar.style.format(formatos), hide_index=True, width="stretch")
-
-    st.subheader("Descarregar")
-    st.download_button(
-        "📥 Excel (.xlsx)",
-        data=excel.getvalue(),
-        file_name=f"{nome_base}.xlsx",
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    )
