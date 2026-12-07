@@ -27,6 +27,13 @@ st.markdown(
       header {visibility: hidden;}
       footer {visibility: hidden;}
       .stActionButton {visibility: hidden;}
+
+      /* Upload e taxa com a mesma altura */
+      [data-testid="stFileUploaderDropzone"] {min-height: 72px !important; padding: 4px 12px !important;}
+      [data-testid="stNumberInput"] input {min-height: 72px !important; font-size: 22px !important;}
+
+      /* Botao de download com a mesma altura do bloco do nome */
+      [data-testid="stDownloadButton"] button {min-height: 84px !important; font-size: 18px !important; font-weight: 600 !important;}
     </style>
     """,
     unsafe_allow_html=True,
