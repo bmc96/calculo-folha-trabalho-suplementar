@@ -42,7 +42,8 @@ st.markdown(
 st.title("Cálculo de Trabalho Suplementar")
 st.caption("Carrega a folha preenchada (PDF) e descarrega o Excel.")
 
-col_pdf, col_taxa = st.columns(2, divider=True)
+# wrap=True (por omissao) faz as colunas passarem para a linha de baixo no telemovel.
+col_pdf, col_espaco, col_taxa = st.columns([1, 0.08, 1], vertical_alignment="center")
 
 with col_pdf:
     upload = st.file_uploader(
@@ -50,6 +51,9 @@ with col_pdf:
         type=["pdf"],
         accept_multiple_files=False,
     )
+
+with col_espaco:
+    pass
 
 with col_taxa:
     taxa_horaria = st.number_input(
@@ -91,8 +95,8 @@ else:
 
     cabecalho, periodos, detalhe, resumo, nome_base, excel, taxa = st.session_state.dados
 
-    col_cabecalho, col_descarregar = st.columns(2, vertical_alignment="center")
-    with col_cabecalho:
+    col_nome, col_total, col_descarregar = st.columns([1.2, 0.8, 1], vertical_alignment="center")
+    with col_nome:
         st.markdown(
             f'<div style="font-size:26px;font-weight:700;line-height:1.25;">'
             f'{escape(str(cabecalho["nome"]))}</div>'
@@ -101,6 +105,8 @@ else:
             f'{escape(str(cabecalho["cat"]))} · {escape(str(cabecalho["mes"]))}</div>',
             unsafe_allow_html=True,
         )
+    with col_total:
+        st.metric("Total", f"{resumo['Valor (€)'].sum():,.2f} €" if taxa else "—")
     with col_descarregar:
         st.download_button(
             "Descarregar Excel",
@@ -120,11 +126,6 @@ else:
         hide_index=True,
         width="stretch",
     )
-
-    if taxa:
-        st.metric("Total", f"{resumo['Valor (€)'].sum():,.2f} €")
-    else:
-        st.caption("Total: preenche a taxa horária para ver os valores.")
 
     with st.expander("Detalhe por período"):
         colunas = (["Dia", "Situacao", "Entrada", "Saida", "Continuacao DN N"] +
