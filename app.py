@@ -28,12 +28,32 @@ st.markdown(
       footer {visibility: hidden;}
       .stActionButton {visibility: hidden;}
 
-      /* Upload e taxa com a mesma altura */
-      [data-testid="stFileUploaderDropzone"] {min-height: 72px !important; padding: 4px 12px !important;}
-      [data-testid="stNumberInput"] input {min-height: 72px !important; font-size: 22px !important;}
+      /* Upload: botao a esquerda, texto a sua direita, ambos centrados verticalmente */
+      [data-testid="stFileUploaderDropzone"] {
+        min-height: 90px !important; padding: 4px 12px !important;
+        align-items: center !important;
+      }
+      /* Taxa: caixa cinzenta identica a do upload, com botoes + / - */
+      [data-testid="stNumberInputContainer"] {
+        height: 90px !important; display: flex !important; align-items: center !important;
+      }
+      [data-testid="stNumberInputField"] {
+        height: 86px !important; min-height: 0 !important; line-height: 86px !important;
+        margin: 0 !important; padding: 0 8px !important;
+        font-size: 26px !important; text-align: center !important;
+      }
+      [data-testid="stNumberInputStepDown"],
+      [data-testid="stNumberInputStepUp"] {
+        display: flex !important; align-items: center !important; justify-content: center !important;
+        height: 86px !important;
+      }
 
-      /* Botao de download com a mesma altura do bloco do nome */
-      [data-testid="stDownloadButton"] button {min-height: 84px !important; font-size: 18px !important; font-weight: 600 !important;}
+      /* Rotulos e botao com o mesmo tamanho, um pouco abaixo do nome */
+      [data-testid="stWidgetLabel"] p,
+      [data-testid="stMetricLabel"] p {font-size: 22px !important; font-weight: 600 !important;}
+      [data-testid="stDownloadButton"] button,
+      [data-testid="stDownloadButton"] button * {font-size: 22px !important; font-weight: 600 !important;}
+      [data-testid="stDownloadButton"] button {min-height: 84px !important;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -43,7 +63,7 @@ st.title("Cálculo de Trabalho Suplementar")
 st.caption("Carrega a folha preenchada (PDF) e descarrega o Excel.")
 
 # wrap=True (por omissao) faz as colunas passarem para a linha de baixo no telemovel.
-col_pdf, col_espaco, col_taxa = st.columns([1, 0.08, 1], vertical_alignment="center")
+col_pdf, col_espaco, col_taxa = st.columns([1, 1, 1])
 
 with col_pdf:
     upload = st.file_uploader(
@@ -95,14 +115,18 @@ else:
 
     cabecalho, periodos, detalhe, resumo, nome_base, excel, taxa = st.session_state.dados
 
-    col_nome, col_total, col_descarregar = st.columns([1.2, 0.8, 1], vertical_alignment="center")
+    col_nome, col_total, col_descarregar = st.columns([1.2, 0.8, 1])
     with col_nome:
         st.markdown(
-            f'<div style="font-size:26px;font-weight:700;line-height:1.25;">'
+            f'<div style="font-size:26px;font-weight:700;line-height:1.25;width:100%;box-sizing:border-box;'
+            f'overflow-wrap:break-word;">'
             f'{escape(str(cabecalho["nome"]))}</div>'
-            f'<div style="font-size:20px;line-height:1.5;">'
+            f'<div style="font-size:20px;line-height:1.5;width:100%;box-sizing:border-box;'
+            f'overflow-wrap:break-word;">'
             f'Cód. {escape(str(cabecalho["cod"]))} · C. Custo {escape(str(cabecalho["ccusto"]))} · '
-            f'{escape(str(cabecalho["cat"]))} · {escape(str(cabecalho["mes"]))}</div>',
+            f'{escape(str(cabecalho["cat"]))}</div>'
+            f'<div style="font-size:18px;line-height:1.5;width:100%;box-sizing:border-box;">'
+            f'Mês {escape(str(cabecalho["mes"]))}</div>',
             unsafe_allow_html=True,
         )
     with col_total:
