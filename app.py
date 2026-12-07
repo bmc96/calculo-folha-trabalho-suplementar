@@ -18,7 +18,12 @@ st.set_page_config(page_title="Trabalho Suplementar", page_icon="⏱️", layout
 st.markdown(
     """
     <style>
-      #MainMenu {visibility: hidden;}
+      #MainMenu,
+      [data-testid="stMainMenu"],
+      [data-testid="stMainMenuButton"],
+      [data-testid="mainMenu"],
+      button[aria-label="Menu"],
+      button[title="Menu"] {display: none !important;}
       header {visibility: hidden;}
       footer {visibility: hidden;}
       .stActionButton {visibility: hidden;}
@@ -30,21 +35,25 @@ st.markdown(
 st.title("Cálculo de Trabalho Suplementar")
 st.caption("Carrega a folha preenchada (PDF) e descarrega o Excel.")
 
-upload = st.file_uploader(
-    "Folha de trabalho suplementar (PDF)",
-    type=["pdf"],
-    accept_multiple_files=False,
-)
+col_pdf, col_taxa = st.columns(2, divider=True)
 
-taxa_horaria = st.number_input(
-    "Taxa horária (€) — opcional",
-    min_value=0.0,
-    max_value=1000.0,
-    value=0.0,
-    step=0.01,
-    format="%.2f",
-    help="Se deixares a 0,00, os valores (€) ficam em branco no Excel.",
-)
+with col_pdf:
+    upload = st.file_uploader(
+        "Folha de trabalho suplementar (PDF)",
+        type=["pdf"],
+        accept_multiple_files=False,
+    )
+
+with col_taxa:
+    taxa_horaria = st.number_input(
+        "Taxa horária (€) — opcional",
+        min_value=0.0,
+        max_value=1000.0,
+        value=0.0,
+        step=0.01,
+        format="%.2f",
+        help="Se deixares a 0,00, os valores (€) ficam em branco no Excel.",
+    )
 
 
 def hora_decimal_para_texto(valor):
@@ -75,22 +84,19 @@ else:
 
     cabecalho, periodos, detalhe, resumo, nome_base, excel, taxa = st.session_state.dados
 
-    st.success(f"Processados {len(periodos)} períodos.")
-
-    col_cabecalho, col_descarregar = st.columns([5, 1])
+    col_cabecalho, col_descarregar = st.columns(2, vertical_alignment="center")
     with col_cabecalho:
         st.markdown(
-            f'<div style="background-color:#000000;color:#ffffff;padding:16px 20px;border-radius:6px;">'
-            f'<div style="font-size:26px;font-weight:700;line-height:1.2;">'
+            f'<div style="font-size:26px;font-weight:700;line-height:1.25;">'
             f'{escape(str(cabecalho["nome"]))}</div>'
             f'<div style="font-size:20px;line-height:1.5;">'
             f'Cód. {escape(str(cabecalho["cod"]))} · C. Custo {escape(str(cabecalho["ccusto"]))} · '
-            f'{escape(str(cabecalho["cat"]))} · {escape(str(cabecalho["mes"]))}</div></div>',
+            f'{escape(str(cabecalho["cat"]))} · {escape(str(cabecalho["mes"]))}</div>',
             unsafe_allow_html=True,
         )
     with col_descarregar:
         st.download_button(
-            "📥 Excel (.xlsx)",
+            "Descarregar Excel",
             data=excel.getvalue(),
             file_name=f"{nome_base}.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
