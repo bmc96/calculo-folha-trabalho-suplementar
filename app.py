@@ -7,6 +7,7 @@ para evitar reruns desnecessarios no Streamlit Cloud.
 from html import escape
 from io import BytesIO
 
+import pandas as pd
 import streamlit as st
 
 import motor
@@ -27,6 +28,13 @@ st.markdown(
       header {visibility: hidden;}
       footer {visibility: hidden;}
       .stActionButton {visibility: hidden;}
+
+      /* Tabelas sem scroll: ocupam toda a largura e mostram todas as linhas */
+      .tabela {width:100%; border-collapse:collapse; font-size:16px; table-layout:fixed;}
+      .tabela th {background:#000;color:#fff;padding:6px 4px;border:1px solid #555;text-align:center;font-weight:600;}
+      .tabela td {padding:6px 4px;border:1px solid #555;text-align:right;overflow-wrap:anywhere;}
+      .tabela.resumo td:nth-child(1) {text-align:left;}
+      .tabela.detalhe td:nth-child(-n+4) {text-align:center;}
 
       /* Upload: botao a esquerda, texto a sua direita, ambos centrados verticalmente */
       [data-testid="stFileUploaderDropzone"] {
@@ -93,6 +101,27 @@ def hora_decimal_para_texto(valor):
     return f"{horas:02d}:{minutos:02d}"
 
 
+def tabela_html(df, formatos=None, classe="tabela"):
+    """Tabela HTML simples, sem contentor de scroll."""
+    formatos = formatos or {}
+    cabecalho = "".join(f"<th>{escape(str(c))}</th>" for c in df.columns)
+    linhas = []
+    for _, linha in df.iterrows():
+        celulas = []
+        for coluna in df.columns:
+            valor = linha[coluna]
+            if pd.isna(valor):
+                texto = "—"
+            elif coluna in formatos:
+                texto = formatos[coluna].format(valor)
+            else:
+                texto = str(valor)
+            celulas.append(f"<td>{escape(texto)}</td>")
+        linhas.append("<tr>" + "".join(celulas) + "</tr>")
+    return (f"<table class='{classe}'><thead><tr>" + cabecalho + "</tr></thead><tbody>"
+            + "".join(linhas) + "</tbody></table>")
+
+
 if upload is None:
     st.info("Carrega um PDF para começar.")
 else:
@@ -142,21 +171,17 @@ else:
 
     st.subheader("Resumo")
     resumo_visivel = resumo[resumo["Horas"].abs() >= 1e-9]
-    st.dataframe(
-        resumo_visivel.style.format(
-            {"% da Taxa Horaria": "{:.2%}", "Horas": "{:.3f}", "Valor (€)": "{:.2f} €"},
-            na_rep="—",
-        ),
-        hide_index=True,
-        width="stretch",
+    st.markdown(
+        tabela_html(resumo_visivel, {
+            "% da Taxa Horaria": "{:.2%}", "Horas": "{:.2f}", "Valor (€)": "{:.2f} €",
+        }, "tabela resumo"),
+        unsafe_allow_html=True,
     )
 
-    with st.expander("Detalhe por período"):
-        colunas = (["Dia", "Situacao", "Entrada", "Saida", "Continuacao DN N"] +
-                   ["Horas total", "Horas diurnas", "Horas noturnas"] + motor.COLUNAS_PAGAMENTO)
+    with st.expander("Detalhe"):
+        colunas = ["Dia", "Situacao", "Entrada", "Saida"] + motor.COLUNAS_PAGAMENTO
         mostrar = detalhe[colunas].copy()
         mostrar["Entrada"] = mostrar["Entrada"].map(hora_decimal_para_texto)
         mostrar["Saida"] = mostrar["Saida"].map(hora_decimal_para_texto)
-        formatos = {c: "{:.3f}" for c in
-                    ["Horas total", "Horas diurnas", "Horas noturnas"] + motor.COLUNAS_PAGAMENTO}
-        st.dataframe(mostrar.style.format(formatos), hide_index=True, width="stretch")
+        formatos = {c: "{:.2f}" for c in motor.COLUNAS_PAGAMENTO}
+        st.markdown(tabela_html(mostrar, formatos, "tabela detalhe"), unsafe_allow_html=True)
