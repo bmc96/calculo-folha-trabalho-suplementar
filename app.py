@@ -174,7 +174,7 @@ else:
 
     cabecalho, periodos, detalhe, resumo, nome_base, excel, taxa = st.session_state.dados
 
-    col_nome, col_total, col_descarregar = st.columns([1.2, 0.8, 1])
+    col_nome, col_descarregar, col_total = st.columns([1.2, 0.8, 1])
     
     with col_nome:
         st.markdown(
