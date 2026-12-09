@@ -35,26 +35,27 @@ st.markdown(
       .tabela td {padding:6px 4px;border:1px solid #555;text-align:right;overflow-wrap:anywhere;}
       .tabela.resumo td:nth-child(1) {text-align:left;}
       .tabela.detalhe td:nth-child(-n+4) {text-align:center;}
+      /* Detalhe: so scroll horizontal, sem scroll vertical */
+      .tabela-scroll {width:100%; overflow-x:auto; overflow-y:hidden;}
+      .tabela.detalhe {min-width:900px;}
 
-      /* Upload: botao a esquerda, texto a sua direita, ambos centrados verticalmente */
+      /* Upload: botao a esquerda, texto a sua direita, centrado verticalmente */
       [data-testid="stFileUploaderDropzone"] {
         min-height: 90px !important; padding: 4px 12px !important;
-        align-items: center !important;
+        align-items: center !important; justify-content: flex-start !important;
       }
-      /* Taxa: caixa cinzenta identica a do upload, com botoes + / - */
+      button[aria-label="Add files"] {display: none !important;}
+      /* Taxa: caixa cinzenta identica a do upload, sem botoes + / - */
       [data-testid="stNumberInputContainer"] {
         height: 90px !important; display: flex !important; align-items: center !important;
       }
       [data-testid="stNumberInputField"] {
-        height: 86px !important; min-height: 0 !important; line-height: 86px !important;
-        margin: 0 !important; padding: 0 8px !important;
+        width: 100% !important; height: 86px !important; min-height: 0 !important;
+        line-height: 86px !important; margin: 0 !important; padding: 0 8px !important;
         font-size: 26px !important; text-align: center !important;
       }
       [data-testid="stNumberInputStepDown"],
-      [data-testid="stNumberInputStepUp"] {
-        display: flex !important; align-items: center !important; justify-content: center !important;
-        height: 86px !important;
-      }
+      [data-testid="stNumberInputStepUp"] {display: none !important;}
 
       /* Rotulos e botao com o mesmo tamanho, um pouco abaixo do nome */
       [data-testid="stWidgetLabel"] p,
@@ -120,8 +121,11 @@ def tabela_html(df, formatos=None, classe="tabela"):
                 texto = str(valor)
             celulas.append(f"<td>{escape(texto)}</td>")
         linhas.append("<tr>" + "".join(celulas) + "</tr>")
-    return (f"<table class='{classe}'><thead><tr>" + cabecalho + "</tr></thead><tbody>"
-            + "".join(linhas) + "</tbody></table>")
+    tabela = (f"<table class='{classe}'><thead><tr>" + cabecalho + "</tr></thead><tbody>"
+              + "".join(linhas) + "</tbody></table>")
+    if "detalhe" in classe:
+        return "<div class='tabela-scroll'>" + tabela + "</div>"
+    return tabela
 
 
 if upload is None:
