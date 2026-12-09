@@ -93,7 +93,7 @@ st.markdown(
 )
 
 st.title("Cálculo de Trabalho Suplementar")
-st.caption("Carrega a folha preenchada (PDF) e descarrega o Excel.")
+# st.caption("Carrega a folha preenchada (PDF) e descarrega o Excel.")
 
 # wrap=True (por omissao) faz as colunas passarem para a linha de baixo no telemovel.
 col_pdf, col_espaco, col_taxa = st.columns([1, 1, 1])
@@ -175,6 +175,7 @@ else:
     cabecalho, periodos, detalhe, resumo, nome_base, excel, taxa = st.session_state.dados
 
     col_nome, col_total, col_descarregar = st.columns([1.2, 0.8, 1])
+    
     with col_nome:
         st.markdown(
             f'<div style="font-size:26px;font-weight:700;line-height:1.25;width:100%;box-sizing:border-box;'
@@ -190,14 +191,14 @@ else:
         )
     with col_total:
         st.metric("Total", f"{resumo['Valor (€)'].sum():,.2f} €" if taxa else "—")
-    with col_descarregar:
-        st.download_button(
-            "Descarregar Excel",
-            data=excel.getvalue(),
-            file_name=f"{nome_base}.xlsx",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            width="stretch",
-        )
+    # with col_descarregar:
+    #     st.download_button(
+    #         "Descarregar Excel",
+    #         data=excel.getvalue(),
+    #         file_name=f"{nome_base}.xlsx",
+    #         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    #         width="stretch",
+    #     )
 
     st.subheader("Resumo")
     resumo_visivel = resumo[resumo["Horas"].abs() >= 1e-9]
