@@ -112,6 +112,8 @@ def tabela_html(df, formatos=None, classe="tabela"):
             valor = linha[coluna]
             if pd.isna(valor):
                 texto = "—"
+            elif coluna in formatos and abs(valor) < 1e-9:
+                texto = "-"
             elif coluna in formatos:
                 texto = formatos[coluna].format(valor)
             else:
