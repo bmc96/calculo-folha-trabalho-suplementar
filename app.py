@@ -47,14 +47,27 @@ st.markdown(
         align-items: center !important; justify-content: flex-start !important;
       }
       [data-testid="stFileUploaderDropzone"] > span {flex: 0 0 auto !important;}
-      [data-testid="stFileUploaderDropzone"] button {
+      [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] {
         min-height: 56px !important; min-width: 150px !important;
         font-size: 16px !important; padding: 0 18px !important;
       }
-      [data-testid="stFileUploaderDropzone"] button * {font-size: 16px !important; font-weight: 400 !important;}
+      [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] * {
+        font-size: 16px !important; font-weight: 400 !important;
+      }
       button[aria-label="Add files"] {display: none !important;}
-      @media (max-width: 768px) {
-        [data-testid="stFileUploaderDropzone"] > div {display: none !important;}
+      /* Ficheiro carregado: chip compacto em vez de uma caixa larga */
+      [data-testid="stFileChip"] {
+        width: max-content !important; max-width: 100% !important;
+        min-width: 0 !important; height: 56px !important; padding: 0 8px !important;
+      }
+      [data-testid="stFileChipDeleteBtn"] {width: 28px !important; flex: 0 0 28px !important;}
+      [data-testid="stFileChipDeleteBtn"] button {
+        min-width: 0 !important; width: 28px !important; min-height: 28px !important;
+        padding: 0 !important;
+      }
+      [data-testid="stFileChipName"] {
+        width: auto !important; font-size: 16px !important; max-width: 140px !important;
+        white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
       }
       /* Taxa: caixa cinzenta identica a do upload, sem botoes + / - */
       [data-testid="stNumberInputContainer"] {
