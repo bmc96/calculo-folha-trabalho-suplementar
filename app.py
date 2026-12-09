@@ -27,6 +27,7 @@ st.markdown(
       button[title="Menu"] {display: none !important;}
       header {visibility: hidden;}
       footer {visibility: hidden;}
+      footer, [data-testid="stFooter"], .stFooter {display: none !important;}
       .stActionButton {visibility: hidden;}
 
       /* Tabelas sem scroll: ocupam toda a largura e mostram todas as linhas */
@@ -42,9 +43,19 @@ st.markdown(
       /* Upload: botao a esquerda, texto a sua direita, centrado verticalmente */
       [data-testid="stFileUploaderDropzone"] {
         min-height: 90px !important; padding: 4px 12px !important;
+        display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
         align-items: center !important; justify-content: flex-start !important;
       }
+      [data-testid="stFileUploaderDropzone"] > span {flex: 0 0 auto !important;}
+      [data-testid="stFileUploaderDropzone"] button {
+        min-height: 56px !important; min-width: 150px !important;
+        font-size: 16px !important; padding: 0 18px !important;
+      }
+      [data-testid="stFileUploaderDropzone"] button * {font-size: 16px !important; font-weight: 400 !important;}
       button[aria-label="Add files"] {display: none !important;}
+      @media (max-width: 768px) {
+        [data-testid="stFileUploaderDropzone"] > div {display: none !important;}
+      }
       /* Taxa: caixa cinzenta identica a do upload, sem botoes + / - */
       [data-testid="stNumberInputContainer"] {
         height: 90px !important; display: flex !important; align-items: center !important;
