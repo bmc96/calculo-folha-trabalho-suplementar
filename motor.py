@@ -104,7 +104,20 @@ class Campo(NamedTuple):
 
 
 def parse_hora(txt):
-    m = re.match(r"\s*(\d{1,2})\D+(\d{1,2})\s*$", str(txt or ""))
+    """'08 00' / '08:00' / '08:00' / '0800' / '8h30' -> horas decimais.
+
+    Aceita HHmm (4 algarismos seguidos), HH mm, HH:mm, HH:mm e HHhmm.
+    """
+    texto = str(txt or "").strip()
+
+    # HHmm sem separador (ex.: 2200 -> 22:00)
+    m = re.fullmatch(r"(\d{2})(\d{2})", texto)
+    if m:
+        horas, minutos = int(m.group(1)), int(m.group(2))
+        return horas + minutos / 60 if minutos < 60 else None
+
+    # HH seguido de qualquer separador nao numerico (espaco, :, h, _, etc.)
+    m = re.fullmatch(r"(\d{1,2})\D+(\d{1,2})", texto)
     return int(m.group(1)) + int(m.group(2)) / 60 if m else None
 
 

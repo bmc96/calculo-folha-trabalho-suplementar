@@ -93,7 +93,17 @@ st.markdown(
 )
 
 st.title("Cálculo de Trabalho Suplementar")
-# st.caption("Carrega a folha preenchada (PDF) e descarrega o Excel.")
+st.markdown(
+    """
+    <div style="font-size:15px;line-height:1.6;opacity:0.85;">
+      Carregue a Folha de trabalho suplementar (PDF).<br>
+      Caso tenha HRDL, substitua essa indicação pelo tipo de dia em que foi realizado: DN, DC, DS ou FE.<br>
+      As horas devem ser indicadas no formato HH:mm ou HH mm (horas e minutos).<br>
+      Devem ser incluídos na folha os turnos realizados em regime de trabalho extraordinário, mesmo que estejam em escala.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 # wrap=True (por omissao) faz as colunas passarem para a linha de baixo no telemovel.
 col_pdf, col_espaco, col_taxa = st.columns([1, 1, 1])
@@ -152,9 +162,7 @@ def tabela_html(df, formatos=None, classe="tabela"):
     return tabela
 
 
-if upload is None:
-    st.info("Carrega um PDF para começar.")
-else:
+if upload is not None:
     chave = (upload.name, upload.size, taxa_horaria)
     if st.session_state.get("chave") != chave:
         with st.spinner("A ler o PDF e a calcular..."):
@@ -191,14 +199,8 @@ else:
         )
     with col_total:
         st.metric("Total", f"{resumo['Valor (€)'].sum():,.2f} €" if taxa else "—")
-    # with col_descarregar:
-    #     st.download_button(
-    #         "Descarregar Excel",
-    #         data=excel.getvalue(),
-    #         file_name=f"{nome_base}.xlsx",
-    #         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    #         width="stretch",
-    #     )
+    with col_descarregar:
+        pass
 
     st.subheader("Resumo")
     resumo_visivel = resumo[resumo["Horas"].abs() >= 1e-9]
