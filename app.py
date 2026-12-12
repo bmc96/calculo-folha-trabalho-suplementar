@@ -116,7 +116,10 @@ st.markdown(
       /* Tres niveis de texto: titulo 32px, seccoes 18px, texto 16px */
       h1 {font-size:32px !important;}
       h3 {font-size:18px !important; font-weight:700 !important;}
-      [data-testid="stMetricValue"] {font-size:28px !important;}
+      [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {
+        font-size:22px !important; font-weight:700 !important; line-height:1.3 !important;
+      }
+      [data-testid="stMetric"], [data-testid="stMetric"] > div {gap:0 !important;}
       [data-testid="stMainBlockContainer"] {padding-top:2rem !important;}
       @media (max-width: 640px) {h1 {font-size:26px !important;}}
       /* "Press Enter to apply": a direita, centrado na caixa da taxa */
@@ -180,6 +183,11 @@ def hora_decimal_para_texto(valor):
     return f"{horas:02d}:{minutos:02d}"
 
 
+def formato_pt(valor, formato="{:,.2f}"):
+    """Formato do recibo de vencimento: 2.213,23 (ponto nos milhares, virgula decimal)."""
+    return formato.format(valor).translate(str.maketrans(",.", ".,"))
+
+
 def tabela_html(df, formatos=None, classe="tabela"):
     """Tabela HTML simples, sem contentor de scroll."""
     formatos = formatos or {}
@@ -201,7 +209,7 @@ def tabela_html(df, formatos=None, classe="tabela"):
             elif coluna in formatos and abs(valor) < 1e-9:
                 texto = "-"
             elif coluna in formatos:
-                texto = formatos[coluna].format(valor)
+                texto = formato_pt(valor, formatos[coluna])
             else:
                 texto = str(valor)
             celulas.append(f"<td>{escape(texto)}</td>")
@@ -249,7 +257,7 @@ if upload is not None:
             unsafe_allow_html=True,
         )
     with col_total:
-        st.metric("Total", f"{resumo['Valor (€)'].sum():,.2f} €" if taxa else "—")
+        st.metric("Total", formato_pt(resumo['Valor (€)'].sum(), "{:,.2f}€") if taxa else "—")
     with col_descarregar:
         pass
 
@@ -257,7 +265,7 @@ if upload is not None:
     resumo_visivel = resumo[resumo["Horas"].abs() >= 1e-9]
     st.markdown(
         tabela_html(resumo_visivel, {
-            "% da Taxa Horaria": "{:.2%}", "Horas": "{:.2f}", "Valor (€)": "{:.2f} €",
+            "% da Taxa Horaria": "{:.2%}", "Horas": "{:,.2f}", "Valor (€)": "{:,.2f}€",
         }, "tabela resumo"),
         unsafe_allow_html=True,
     )
