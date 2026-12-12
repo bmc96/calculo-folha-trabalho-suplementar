@@ -85,7 +85,7 @@ st.markdown(
         width: max-content !important; max-width: 100% !important;
         min-width: 0 !important; height: 44px !important; padding: 0 8px !important;
       }
-      [data-testid="stFileChipDeleteBtn"] {width: 28px !important; flex: 0 0 28px !important;}
+      [data-testid="stFileChipDeleteBtn"] {width: 28px !important; flex: 0 0 28px !important; align-self: center !important;}
       [data-testid="stFileChipDeleteBtn"] button {
         min-width: 0 !important; width: 28px !important; min-height: 28px !important;
         padding: 0 !important;
@@ -125,6 +125,13 @@ st.markdown(
         height: 64px !important; display: flex !important; align-items: center !important;
       }
       [data-testid="stNumberInput"] [data-testid="InputInstructions"] {position: static !important;}
+      /* Ficheiro carregado: ocupa quase toda a caixa, com o X na ponta direita */
+      [data-testid="stFileUploaderDropzone"] *:has([data-testid="stFileChip"]) {
+        flex: 1 1 auto !important; width: 100% !important; max-width: 100% !important;
+      }
+      [data-testid="stFileChip"] {width: 100% !important; height: 52px !important;}
+      [data-testid="stFileChipName"] {max-width: none !important;}
+      [data-testid="stFileChipDeleteBtn"] {margin-left: auto !important;}
     </style>
     """,
     unsafe_allow_html=True,
