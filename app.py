@@ -40,6 +40,10 @@ st.markdown(
       /* Detalhe: so scroll horizontal, sem scroll vertical */
       .tabela-scroll {width:100%; overflow-x:auto; overflow-y:hidden;}
       .tabela.detalhe {min-width:1200px;}
+      /* Dia e Situacao estreitas, sempre numa so linha (web e telemovel) */
+      .tabela.detalhe th:nth-child(1) {width:44px;}
+      .tabela.detalhe th:nth-child(2) {width:80px;}
+      .tabela.detalhe td:nth-child(-n+2) {white-space:nowrap; overflow-wrap:normal;}
       /* Observacoes: ultima coluna, mais larga e alinhada a esquerda */
       .tabela.detalhe th:last-child {width:16%;}
       .tabela.detalhe td:last-child {text-align:left;}
