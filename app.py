@@ -55,7 +55,7 @@ st.markdown(
       .tabela.detalhe td:last-child {text-align:left;}
 
       /* Titulo "Detalhe" com o mesmo tamanho da linha do Mes */
-      [data-testid="stExpander"] summary p {font-size:18px !important;}
+      [data-testid="stExpander"] summary p {font-size:18px !important; font-weight:700 !important;}
 
       /* Upload: botao a esquerda, texto a sua direita, centrado verticalmente */
       [data-testid="stFileUploaderDropzone"] {
