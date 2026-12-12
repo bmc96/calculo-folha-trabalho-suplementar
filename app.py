@@ -35,10 +35,14 @@ st.markdown(
       .tabela th {background:#000;color:#fff;padding:6px 4px;border:1px solid #555;text-align:center;font-weight:600;}
       .tabela td {padding:6px 4px;border:1px solid #555;text-align:right;overflow-wrap:anywhere;}
       .tabela.resumo td:nth-child(1) {text-align:left;}
+      .tabela.resumo th:nth-child(1) {width:55%;}
       .tabela.detalhe td:nth-child(-n+4) {text-align:center;}
       /* Detalhe: so scroll horizontal, sem scroll vertical */
       .tabela-scroll {width:100%; overflow-x:auto; overflow-y:hidden;}
-      .tabela.detalhe {min-width:900px;}
+      .tabela.detalhe {min-width:1200px;}
+      /* Observacoes: ultima coluna, mais larga e alinhada a esquerda */
+      .tabela.detalhe th:last-child {width:16%;}
+      .tabela.detalhe td:last-child {text-align:left;}
 
       /* Upload: botao a esquerda, texto a sua direita, centrado verticalmente */
       [data-testid="stFileUploaderDropzone"] {
@@ -138,7 +142,7 @@ def hora_decimal_para_texto(valor):
 def tabela_html(df, formatos=None, classe="tabela"):
     """Tabela HTML simples, sem contentor de scroll."""
     formatos = formatos or {}
-    cabecalho = "".join(f"<th>{escape(str(c))}</th>" for c in df.columns)
+    cabecalho = "".join(f"<th>{escape(str(motor.ROTULOS.get(c, c)))}</th>" for c in df.columns)
     linhas = []
     for _, linha in df.iterrows():
         celulas = []
@@ -211,7 +215,7 @@ if upload is not None:
     )
 
     with st.expander("Detalhe"):
-        colunas = ["Dia", "Situacao", "Entrada", "Saida"] + motor.COLUNAS_PAGAMENTO
+        colunas = ["Dia", "Situacao", "Entrada", "Saida"] + motor.COLUNAS_PAGAMENTO + ["Observacoes"]
         mostrar = detalhe[colunas].copy()
         mostrar["Entrada"] = mostrar["Entrada"].map(hora_decimal_para_texto)
         mostrar["Saida"] = mostrar["Saida"].map(hora_decimal_para_texto)
