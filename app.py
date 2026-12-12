@@ -39,7 +39,7 @@ st.markdown(
       .tabela.detalhe td:nth-child(-n+4) {text-align:center;}
       /* Detalhe: so scroll horizontal, sem scroll vertical */
       .tabela-scroll {width:100%; overflow-x:auto; overflow-y:hidden;}
-      .tabela.detalhe {min-width:1280px;}
+      .tabela.detalhe {width:1162px; min-width:1162px;}
       /* Dia e Situacao estreitas, sempre numa so linha (web e telemovel) */
       .tabela.detalhe th:nth-child(1) {width:44px;}
       .tabela.detalhe th:nth-child(2) {width:80px;}
