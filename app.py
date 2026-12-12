@@ -39,11 +39,13 @@ st.markdown(
       .tabela.detalhe td:nth-child(-n+4) {text-align:center;}
       /* Detalhe: so scroll horizontal, sem scroll vertical */
       .tabela-scroll {width:100%; overflow-x:auto; overflow-y:hidden;}
-      .tabela.detalhe {min-width:1200px;}
+      .tabela.detalhe {min-width:1280px;}
       /* Dia e Situacao estreitas, sempre numa so linha (web e telemovel) */
       .tabela.detalhe th:nth-child(1) {width:44px;}
       .tabela.detalhe th:nth-child(2) {width:80px;}
       .tabela.detalhe td:nth-child(-n+2) {white-space:nowrap; overflow-wrap:normal;}
+      .tabela.detalhe th:nth-child(3),
+      .tabela.detalhe th:nth-child(4) {width:66px;}
       /* Observacoes: ultima coluna, mais larga e alinhada a esquerda */
       .tabela.detalhe th:last-child {width:16%;}
       .tabela.detalhe td:last-child {text-align:left;}
@@ -146,7 +148,12 @@ def hora_decimal_para_texto(valor):
 def tabela_html(df, formatos=None, classe="tabela"):
     """Tabela HTML simples, sem contentor de scroll."""
     formatos = formatos or {}
-    cabecalho = "".join(f"<th>{escape(str(motor.ROTULOS.get(c, c)))}</th>" for c in df.columns)
+    def titulo(coluna):
+        texto = escape(str(motor.ROTULOS.get(coluna, coluna)))
+        # Colunas de pagamento: a percentagem passa para a linha de baixo
+        return "<br>".join(texto.rsplit(" ", 1)).replace("DCFE/", "DCFE/<wbr>") if texto.endswith("%") else texto
+
+    cabecalho = "".join(f"<th>{titulo(c)}</th>" for c in df.columns)
     linhas = []
     for _, linha in df.iterrows():
         celulas = []
