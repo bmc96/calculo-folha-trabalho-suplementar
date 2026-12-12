@@ -96,10 +96,10 @@ st.markdown(
         white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
       }
       /* Taxa: caixa cinzenta identica a do upload, sem botoes + / - */
-      [data-testid="stTextInputRootElement"] {
+      [data-testid="stNumberInputContainer"] {
         height: 64px !important; display: flex !important; align-items: center !important;
       }
-      [data-testid="stTextInput"] input {
+      [data-testid="stNumberInputField"] {
         width: 100% !important; height: 60px !important; min-height: 0 !important;
         line-height: 60px !important; margin: 0 !important; padding: 0 12px !important;
         font-size: 20px !important; text-align: left !important;
@@ -124,11 +124,11 @@ st.markdown(
       [data-testid="stMainBlockContainer"] {padding-top:2rem !important;}
       @media (max-width: 640px) {h1 {font-size:26px !important;}}
       /* "Press Enter to apply": a direita, centrado na caixa da taxa */
-      [data-testid="stTextInput"] div:has(> [data-testid="InputInstructions"]) {
+      [data-testid="stNumberInput"] div:has(> [data-testid="InputInstructions"]) {
         top: auto !important; bottom: 0 !important; left: auto !important; right: 12px !important;
         height: 64px !important; display: flex !important; align-items: center !important;
       }
-      [data-testid="stTextInput"] [data-testid="InputInstructions"] {position: static !important;}
+      [data-testid="stNumberInput"] [data-testid="InputInstructions"] {position: static !important;}
       /* Ficheiro carregado: ocupa quase toda a caixa, com o X na ponta direita */
       [data-testid="stFileUploaderDropzone"] *:has([data-testid="stFileChip"]) {
         flex: 1 1 auto !important; width: 100% !important; max-width: 100% !important;
@@ -162,18 +162,6 @@ st.markdown(
 )
 
 # wrap=True (por omissao) faz as colunas passarem para a linha de baixo no telemovel.
-def ler_taxa(texto):
-    """'20,5', '20.5' ou '1.000,00 €' -> numero entre 0 e 1000; None se for invalido."""
-    texto = texto.replace(" ", "").removesuffix("€")
-    if "," in texto:
-        texto = texto.replace(".", "").replace(",", ".")
-    try:
-        valor = float(texto or 0)
-    except ValueError:
-        return None
-    return valor if 0 <= valor <= 1000 else None
-
-
 col_pdf, col_espaco, col_taxa = st.columns([1, 1, 1])
 
 with col_pdf:
@@ -187,25 +175,30 @@ with col_espaco:
     pass
 
 with col_taxa:
-    def arrumar_taxa():
-        valor = ler_taxa(st.session_state.taxa_texto)
-        if valor is not None:
-            numero = f"{valor:,.2f}".translate(str.maketrans(",.", ".,"))
-            st.session_state.taxa_texto = f"{numero} €"
-
-    st.session_state.setdefault("taxa_texto", "0,00 €")
-    st.text_input(
+    taxa_horaria = st.number_input(
         "Taxa Horária — opcional",
-        key="taxa_texto",
-        on_change=arrumar_taxa,
+        min_value=0.0,
+        max_value=1000.0,
+        value=0.0,
+        step=0.01,
+        format="%.2f",
         help=("Com a taxa a 0,00, a coluna Valor e o Total não são calculados.\n\n"
               "Os valores são aproximados: o recibo de vencimento usa uma taxa horária "
               "com mais casas decimais, pelo que podem existir pequenas diferenças."),
     )
-    taxa_horaria = ler_taxa(st.session_state.taxa_texto)
-    if taxa_horaria is None:
-        st.error("Taxa inválida. Escreva um valor como 20,00.")
-        taxa_horaria = 0.0
+    # O campo numerico usa ponto; fora de edicao mostra-se o valor com virgula e €.
+    taxa_pt = f"{taxa_horaria or 0:,.2f}".translate(str.maketrans(",.", ".,"))
+    st.markdown(
+        f"""<style>
+          [data-testid="stNumberInputContainer"] {{position: relative;}}
+          [data-testid="stNumberInputContainer"]:not(:focus-within) input {{color: transparent !important;}}
+          [data-testid="stNumberInputContainer"]:not(:focus-within)::after {{
+            content: "{taxa_pt} €"; position: absolute; left: 13px; top: 50%;
+            transform: translateY(-50%); font-size: 20px; pointer-events: none;
+          }}
+        </style>""",
+        unsafe_allow_html=True,
+    )
 
 
 def hora_decimal_para_texto(valor):
