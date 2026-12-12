@@ -164,7 +164,7 @@ st.markdown(
 # wrap=True (por omissao) faz as colunas passarem para a linha de baixo no telemovel.
 def ler_taxa(texto):
     """'20,5', '20.5' ou '1.000,00 €' -> numero entre 0 e 1000; None se for invalido."""
-    texto = texto.replace("€", "").replace(" ", "")
+    texto = texto.replace(" ", "").removesuffix("€")
     if "," in texto:
         texto = texto.replace(".", "").replace(",", ".")
     try:
@@ -190,14 +190,15 @@ with col_taxa:
     def arrumar_taxa():
         valor = ler_taxa(st.session_state.taxa_texto)
         if valor is not None:
-            st.session_state.taxa_texto = f"{valor:.2f}".replace(".", ",")
+            numero = f"{valor:,.2f}".translate(str.maketrans(",.", ".,"))
+            st.session_state.taxa_texto = f"{numero} €"
 
-    st.session_state.setdefault("taxa_texto", "0,00")
+    st.session_state.setdefault("taxa_texto", "0,00 €")
     st.text_input(
-        "Taxa Horária (€) — opcional",
+        "Taxa Horária — opcional",
         key="taxa_texto",
         on_change=arrumar_taxa,
-        help=("Com a taxa a 0,00, a coluna Valor (€) e o Total não são calculados.\n\n"
+        help=("Com a taxa a 0,00, a coluna Valor e o Total não são calculados.\n\n"
               "Os valores são aproximados: o recibo de vencimento usa uma taxa horária "
               "com mais casas decimais, pelo que podem existir pequenas diferenças."),
     )
@@ -236,6 +237,8 @@ def tabela_html(df, formatos=None, classe="tabela"):
     """Tabela HTML simples, sem contentor de scroll."""
     formatos = formatos or {}
     def titulo(coluna):
+        if coluna == "Valor (€)":
+            return "Valor"
         if coluna == "% da Taxa Horaria":
             return "% da Taxa Horária"
         texto = escape(str(motor.ROTULOS.get(coluna, coluna)))
