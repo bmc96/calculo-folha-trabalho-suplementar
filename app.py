@@ -119,6 +119,12 @@ st.markdown(
       [data-testid="stMetricValue"] {font-size:28px !important;}
       [data-testid="stMainBlockContainer"] {padding-top:2rem !important;}
       @media (max-width: 640px) {h1 {font-size:26px !important;}}
+      /* "Press Enter to apply": a direita, centrado na caixa da taxa */
+      [data-testid="stNumberInput"] div:has(> [data-testid="InputInstructions"]) {
+        top: auto !important; bottom: 0 !important; left: auto !important; right: 12px !important;
+        height: 64px !important; display: flex !important; align-items: center !important;
+      }
+      [data-testid="stNumberInput"] [data-testid="InputInstructions"] {position: static !important;}
     </style>
     """,
     unsafe_allow_html=True,
