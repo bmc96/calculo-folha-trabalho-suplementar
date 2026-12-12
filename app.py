@@ -95,10 +95,9 @@ st.markdown(
 st.title("Cálculo de Trabalho Suplementar")
 st.markdown(
     """
-    <div style="font-size:15px;line-height:1.6;opacity:0.85;">
+    <div style="font-size:15px;line-height:1.6;opacity:0.85;margin-bottom:16px;">
       Carregue a Folha de trabalho suplementar (PDF).<br>
       Caso tenha HRDL, substitua essa indicação pelo tipo de dia em que foi realizado: DN, DC, DS ou FE.<br>
-      As horas devem ser indicadas no formato HH:mm ou HH mm (horas e minutos).<br>
       Devem ser incluídos na folha os turnos realizados em regime de trabalho extraordinário, mesmo que estejam em escala.
     </div>
     """,
