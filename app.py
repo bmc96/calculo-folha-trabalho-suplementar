@@ -67,13 +67,13 @@ st.markdown(
 
       /* Upload: botao a esquerda, texto a sua direita, centrado verticalmente */
       [data-testid="stFileUploaderDropzone"] {
-        min-height: 90px !important; padding: 4px 12px !important;
+        min-height: 64px !important; padding: 4px 12px !important;
         display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
         align-items: center !important; justify-content: flex-start !important;
       }
       [data-testid="stFileUploaderDropzone"] > span {flex: 0 0 auto !important;}
       [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] {
-        min-height: 56px !important; min-width: 150px !important;
+        min-height: 44px !important; min-width: 130px !important;
         font-size: 16px !important; padding: 0 18px !important;
       }
       [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] * {
@@ -83,7 +83,7 @@ st.markdown(
       /* Ficheiro carregado: chip compacto em vez de uma caixa larga */
       [data-testid="stFileChip"] {
         width: max-content !important; max-width: 100% !important;
-        min-width: 0 !important; height: 56px !important; padding: 0 8px !important;
+        min-width: 0 !important; height: 44px !important; padding: 0 8px !important;
       }
       [data-testid="stFileChipDeleteBtn"] {width: 28px !important; flex: 0 0 28px !important;}
       [data-testid="stFileChipDeleteBtn"] button {
@@ -96,22 +96,29 @@ st.markdown(
       }
       /* Taxa: caixa cinzenta identica a do upload, sem botoes + / - */
       [data-testid="stNumberInputContainer"] {
-        height: 90px !important; display: flex !important; align-items: center !important;
+        height: 64px !important; display: flex !important; align-items: center !important;
       }
       [data-testid="stNumberInputField"] {
-        width: 100% !important; height: 86px !important; min-height: 0 !important;
-        line-height: 86px !important; margin: 0 !important; padding: 0 8px !important;
-        font-size: 26px !important; text-align: center !important;
+        width: 100% !important; height: 60px !important; min-height: 0 !important;
+        line-height: 60px !important; margin: 0 !important; padding: 0 8px !important;
+        font-size: 20px !important; text-align: center !important;
       }
       [data-testid="stNumberInputStepDown"],
       [data-testid="stNumberInputStepUp"] {display: none !important;}
 
       /* Rotulos e botao com o mesmo tamanho, um pouco abaixo do nome */
       [data-testid="stWidgetLabel"] p,
-      [data-testid="stMetricLabel"] p {font-size: 22px !important; font-weight: 600 !important;}
+      [data-testid="stMetricLabel"] p {font-size: 18px !important; font-weight: 700 !important;}
       [data-testid="stDownloadButton"] button,
       [data-testid="stDownloadButton"] button * {font-size: 22px !important; font-weight: 600 !important;}
       [data-testid="stDownloadButton"] button {min-height: 84px !important;}
+
+      /* Tres niveis de texto: titulo 32px, seccoes 18px, texto 16px */
+      h1 {font-size:32px !important;}
+      h3 {font-size:18px !important; font-weight:700 !important;}
+      [data-testid="stMetricValue"] {font-size:28px !important;}
+      [data-testid="stMainBlockContainer"] {padding-top:2rem !important;}
+      @media (max-width: 640px) {h1 {font-size:26px !important;}}
     </style>
     """,
     unsafe_allow_html=True,
@@ -120,7 +127,7 @@ st.markdown(
 st.title("Cálculo de Trabalho Suplementar")
 st.markdown(
     """
-    <div style="font-size:15px;line-height:1.6;opacity:0.85;margin-bottom:16px;">
+    <div style="font-size:16px;line-height:1.6;opacity:0.85;margin-bottom:16px;">
       Carregue a Folha de trabalho suplementar (PDF).<br>
       Caso tenha HRDL, substitua essa indicação pelo tipo de dia em que foi realizado: DN, DC, DS ou FE.<br>
       Devem ser incluídos na folha os turnos realizados em regime de trabalho extraordinário, mesmo que estejam em escala.
@@ -217,14 +224,14 @@ if upload is not None:
     
     with col_nome:
         st.markdown(
-            f'<div style="font-size:26px;font-weight:700;line-height:1.25;width:100%;box-sizing:border-box;'
+            f'<div style="font-size:18px;font-weight:700;line-height:1.25;width:100%;box-sizing:border-box;'
             f'overflow-wrap:break-word;">'
             f'{escape(str(cabecalho["nome"]))}</div>'
-            f'<div style="font-size:20px;line-height:1.5;width:100%;box-sizing:border-box;'
+            f'<div style="font-size:16px;line-height:1.5;width:100%;box-sizing:border-box;'
             f'overflow-wrap:break-word;">'
             f'Cód. {escape(str(cabecalho["cod"]))} · C. Custo {escape(str(cabecalho["ccusto"]))} · '
             f'{escape(str(cabecalho["cat"]))}</div>'
-            f'<div style="font-size:18px;line-height:1.5;width:100%;box-sizing:border-box;">'
+            f'<div style="font-size:16px;line-height:1.5;width:100%;box-sizing:border-box;">'
             f'Mês {escape(str(cabecalho["mes"]))}</div>',
             unsafe_allow_html=True,
         )
