@@ -100,8 +100,8 @@ st.markdown(
       }
       [data-testid="stNumberInputField"] {
         width: 100% !important; height: 60px !important; min-height: 0 !important;
-        line-height: 60px !important; margin: 0 !important; padding: 0 8px !important;
-        font-size: 20px !important; text-align: center !important;
+        line-height: 60px !important; margin: 0 !important; padding: 0 12px !important;
+        font-size: 20px !important; text-align: left !important;
       }
       [data-testid="stNumberInputStepDown"],
       [data-testid="stNumberInputStepUp"] {display: none !important;}
