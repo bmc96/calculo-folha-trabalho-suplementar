@@ -243,13 +243,14 @@ if upload is not None:
             try:
                 taxa = taxa_horaria if taxa_horaria > 0 else None
                 cabecalho, periodos = motor.ler_pdf(BytesIO(upload.getvalue()))
+                if not periodos and not any(str(v or "").strip() for v in cabecalho.values()):
+                    raise ValueError("Nada foi extraido do PDF")
                 detalhe = motor.criar_detalhe(periodos)
                 resumo = motor.criar_resumo(detalhe, taxa)
                 nome_base = motor.nome_base(cabecalho)
                 excel = motor.excel_em_memoria(cabecalho, detalhe, resumo, taxa)
-            except Exception as erro:
-                st.error(f"Não foi possível processar o PDF: {erro}")
-                st.exception(erro)
+            except Exception:
+                st.error("Não foi possível carregar o ficheiro.")
                 st.stop()
         st.session_state.chave = chave
         st.session_state.dados = (cabecalho, periodos, detalhe, resumo, nome_base, excel, taxa)
