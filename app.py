@@ -136,6 +136,12 @@ st.markdown(
       [data-testid="stFileChip"] {width: 100% !important; height: 52px !important;}
       [data-testid="stFileChipName"] {max-width: none !important;}
       [data-testid="stFileChipDeleteBtn"] {margin-left: auto !important;}
+      /* Nome do ficheiro ate junto ao X, sem a linha dos MB */
+      [data-testid="stFileChip"] div:has(> [data-testid="stFileChipName"]) {
+        flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; max-width: none !important;
+      }
+      [data-testid="stFileChipName"] {width: 100% !important;}
+      [data-testid="stFileChipName"] + div {display: none !important;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -237,6 +243,19 @@ def tabela_html(df, formatos=None, classe="tabela"):
 
 
 if upload is not None:
+    # O Streamlit encurta o nome no meio; mostra-se o nome numa linha, cortado no fim.
+    # Cada caracter especial e codificado, para o nome nao poder alterar o CSS.
+    nome_css = "".join(c if c.isascii() and c.isalnum() else f"\\{ord(c):x} " for c in upload.name)
+    st.markdown(
+        f"""<style>
+          [data-testid="stFileChipName"] {{font-size: 0 !important; white-space: normal !important;}}
+          [data-testid="stFileChipName"]::after {{
+            content: "{nome_css}"; font-size: 16px; line-height: 20px; display: block;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+          }}
+        </style>""",
+        unsafe_allow_html=True,
+    )
     chave = (upload.name, upload.size, taxa_horaria)
     if st.session_state.get("chave") != chave:
         with st.spinner("A ler o PDF e a calcular..."):
