@@ -1,0 +1,227 @@
+"""App web para gerar o Excel de trabalho suplementar a partir de um PDF.
+
+Versao simplificada: sem st.stop() e com resultados em session_state,
+para evitar reruns desnecessarios no Streamlit Cloud.
+"""
+
+from html import escape
+from io import BytesIO
+
+import pandas as pd
+import streamlit as st
+
+import motor
+
+
+st.set_page_config(page_title="Trabalho Suplementar", page_icon="⏱️", layout="wide")
+
+# Esconde Share/GitHub/Star/Edit e o menu mesmo sem o .streamlit/config.toml.
+st.markdown(
+    """
+    <style>
+      #MainMenu,
+      [data-testid="stMainMenu"],
+      [data-testid="stMainMenuButton"],
+      [data-testid="mainMenu"],
+      button[aria-label="Menu"],
+      button[title="Menu"] {display: none !important;}
+      header {visibility: hidden;}
+      footer {visibility: hidden;}
+      footer, [data-testid="stFooter"], .stFooter {display: none !important;}
+      .stActionButton {visibility: hidden;}
+
+      /* Tabelas sem scroll: ocupam toda a largura e mostram todas as linhas */
+      .tabela {width:100%; border-collapse:collapse; font-size:16px; table-layout:fixed;}
+      .tabela th {background:#000;color:#fff;padding:6px 4px;border:1px solid #555;text-align:center;font-weight:600;}
+      .tabela td {padding:6px 4px;border:1px solid #555;text-align:right;overflow-wrap:anywhere;}
+      .tabela.resumo td:nth-child(1) {text-align:left;}
+      .tabela.resumo th:nth-child(1) {width:55%;}
+      .tabela.detalhe td:nth-child(-n+4) {text-align:center;}
+      /* Detalhe: so scroll horizontal, sem scroll vertical */
+      .tabela-scroll {width:100%; overflow-x:auto; overflow-y:hidden;}
+      .tabela.detalhe {min-width:1200px;}
+      /* Dia e Situacao estreitas, sempre numa so linha (web e telemovel) */
+      .tabela.detalhe th:nth-child(1) {width:44px;}
+      .tabela.detalhe th:nth-child(2) {width:80px;}
+      .tabela.detalhe td:nth-child(-n+2) {white-space:nowrap; overflow-wrap:normal;}
+      /* Observacoes: ultima coluna, mais larga e alinhada a esquerda */
+      .tabela.detalhe th:last-child {width:16%;}
+      .tabela.detalhe td:last-child {text-align:left;}
+
+      /* Upload: botao a esquerda, texto a sua direita, centrado verticalmente */
+      [data-testid="stFileUploaderDropzone"] {
+        min-height: 90px !important; padding: 4px 12px !important;
+        display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+        align-items: center !important; justify-content: flex-start !important;
+      }
+      [data-testid="stFileUploaderDropzone"] > span {flex: 0 0 auto !important;}
+      [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] {
+        min-height: 56px !important; min-width: 150px !important;
+        font-size: 16px !important; padding: 0 18px !important;
+      }
+      [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] * {
+        font-size: 16px !important; font-weight: 400 !important;
+      }
+      button[aria-label="Add files"] {display: none !important;}
+      /* Ficheiro carregado: chip compacto em vez de uma caixa larga */
+      [data-testid="stFileChip"] {
+        width: max-content !important; max-width: 100% !important;
+        min-width: 0 !important; height: 56px !important; padding: 0 8px !important;
+      }
+      [data-testid="stFileChipDeleteBtn"] {width: 28px !important; flex: 0 0 28px !important;}
+      [data-testid="stFileChipDeleteBtn"] button {
+        min-width: 0 !important; width: 28px !important; min-height: 28px !important;
+        padding: 0 !important;
+      }
+      [data-testid="stFileChipName"] {
+        width: auto !important; font-size: 16px !important; max-width: 140px !important;
+        white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+      }
+      /* Taxa: caixa cinzenta identica a do upload, sem botoes + / - */
+      [data-testid="stNumberInputContainer"] {
+        height: 90px !important; display: flex !important; align-items: center !important;
+      }
+      [data-testid="stNumberInputField"] {
+        width: 100% !important; height: 86px !important; min-height: 0 !important;
+        line-height: 86px !important; margin: 0 !important; padding: 0 8px !important;
+        font-size: 26px !important; text-align: center !important;
+      }
+      [data-testid="stNumberInputStepDown"],
+      [data-testid="stNumberInputStepUp"] {display: none !important;}
+
+      /* Rotulos e botao com o mesmo tamanho, um pouco abaixo do nome */
+      [data-testid="stWidgetLabel"] p,
+      [data-testid="stMetricLabel"] p {font-size: 22px !important; font-weight: 600 !important;}
+      [data-testid="stDownloadButton"] button,
+      [data-testid="stDownloadButton"] button * {font-size: 22px !important; font-weight: 600 !important;}
+      [data-testid="stDownloadButton"] button {min-height: 84px !important;}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.title("Cálculo de Trabalho Suplementar")
+st.markdown(
+    """
+    <div style="font-size:15px;line-height:1.6;opacity:0.85;margin-bottom:16px;">
+      Carregue a Folha de trabalho suplementar (PDF).<br>
+      Caso tenha HRDL, substitua essa indicação pelo tipo de dia em que foi realizado: DN, DC, DS ou FE.<br>
+      Devem ser incluídos na folha os turnos realizados em regime de trabalho extraordinário, mesmo que estejam em escala.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# wrap=True (por omissao) faz as colunas passarem para a linha de baixo no telemovel.
+col_pdf, col_espaco, col_taxa = st.columns([1, 1, 1])
+
+with col_pdf:
+    upload = st.file_uploader(
+        "Folha de trabalho suplementar (PDF)",
+        type=["pdf"],
+        accept_multiple_files=False,
+    )
+
+with col_espaco:
+    pass
+
+with col_taxa:
+    taxa_horaria = st.number_input(
+        "Taxa horária (€) — opcional",
+        min_value=0.0,
+        max_value=1000.0,
+        value=0.0,
+        step=0.01,
+        format="%.2f",
+        help="Se deixares a 0,00, os valores (€) ficam em branco no Excel.",
+    )
+
+
+def hora_decimal_para_texto(valor):
+    horas = int(valor)
+    minutos = int(round((valor - horas) * 60))
+    return f"{horas:02d}:{minutos:02d}"
+
+
+def tabela_html(df, formatos=None, classe="tabela"):
+    """Tabela HTML simples, sem contentor de scroll."""
+    formatos = formatos or {}
+    cabecalho = "".join(f"<th>{escape(str(motor.ROTULOS.get(c, c)))}</th>" for c in df.columns)
+    linhas = []
+    for _, linha in df.iterrows():
+        celulas = []
+        for coluna in df.columns:
+            valor = linha[coluna]
+            if pd.isna(valor):
+                texto = "—"
+            elif coluna in formatos and abs(valor) < 1e-9:
+                texto = "-"
+            elif coluna in formatos:
+                texto = formatos[coluna].format(valor)
+            else:
+                texto = str(valor)
+            celulas.append(f"<td>{escape(texto)}</td>")
+        linhas.append("<tr>" + "".join(celulas) + "</tr>")
+    tabela = (f"<table class='{classe}'><thead><tr>" + cabecalho + "</tr></thead><tbody>"
+              + "".join(linhas) + "</tbody></table>")
+    if "detalhe" in classe:
+        return "<div class='tabela-scroll'>" + tabela + "</div>"
+    return tabela
+
+
+if upload is not None:
+    chave = (upload.name, upload.size, taxa_horaria)
+    if st.session_state.get("chave") != chave:
+        with st.spinner("A ler o PDF e a calcular..."):
+            try:
+                taxa = taxa_horaria if taxa_horaria > 0 else None
+                cabecalho, periodos = motor.ler_pdf(BytesIO(upload.getvalue()))
+                detalhe = motor.criar_detalhe(periodos)
+                resumo = motor.criar_resumo(detalhe, taxa)
+                nome_base = motor.nome_base(cabecalho)
+                excel = motor.excel_em_memoria(cabecalho, detalhe, resumo, taxa)
+            except Exception as erro:
+                st.error(f"Não foi possível processar o PDF: {erro}")
+                st.exception(erro)
+                st.stop()
+        st.session_state.chave = chave
+        st.session_state.dados = (cabecalho, periodos, detalhe, resumo, nome_base, excel, taxa)
+
+    cabecalho, periodos, detalhe, resumo, nome_base, excel, taxa = st.session_state.dados
+
+    col_nome, col_descarregar, col_total = st.columns([1.2, 0.8, 1])
+    
+    with col_nome:
+        st.markdown(
+            f'<div style="font-size:26px;font-weight:700;line-height:1.25;width:100%;box-sizing:border-box;'
+            f'overflow-wrap:break-word;">'
+            f'{escape(str(cabecalho["nome"]))}</div>'
+            f'<div style="font-size:20px;line-height:1.5;width:100%;box-sizing:border-box;'
+            f'overflow-wrap:break-word;">'
+            f'Cód. {escape(str(cabecalho["cod"]))} · C. Custo {escape(str(cabecalho["ccusto"]))} · '
+            f'{escape(str(cabecalho["cat"]))}</div>'
+            f'<div style="font-size:18px;line-height:1.5;width:100%;box-sizing:border-box;">'
+            f'Mês {escape(str(cabecalho["mes"]))}</div>',
+            unsafe_allow_html=True,
+        )
+    with col_total:
+        st.metric("Total", f"{resumo['Valor (€)'].sum():,.2f} €" if taxa else "—")
+    with col_descarregar:
+        pass
+
+    st.subheader("Resumo")
+    resumo_visivel = resumo[resumo["Horas"].abs() >= 1e-9]
+    st.markdown(
+        tabela_html(resumo_visivel, {
+            "% da Taxa Horaria": "{:.2%}", "Horas": "{:.2f}", "Valor (€)": "{:.2f} €",
+        }, "tabela resumo"),
+        unsafe_allow_html=True,
+    )
+
+    with st.expander("Detalhe"):
+        colunas = ["Dia", "Situacao", "Entrada", "Saida"] + motor.COLUNAS_PAGAMENTO + ["Observacoes"]
+        mostrar = detalhe[colunas].copy()
+        mostrar["Entrada"] = mostrar["Entrada"].map(hora_decimal_para_texto)
+        mostrar["Saida"] = mostrar["Saida"].map(hora_decimal_para_texto)
+        formatos = {c: "{:.2f}" for c in motor.COLUNAS_PAGAMENTO}
+        st.markdown(tabela_html(mostrar, formatos, "tabela detalhe"), unsafe_allow_html=True)
