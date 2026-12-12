@@ -45,14 +45,17 @@ st.markdown(
       .tabela.detalhe th:nth-child(n+5) {width:4.79%;}
       .tabela.detalhe td:nth-child(n+5) {padding:6px 3px;}
       .tabela.detalhe th:nth-child(1) {width:3%;}
-      .tabela.detalhe th:nth-child(2) {width:5.8%;}
+      .tabela.detalhe th:nth-child(2) {width:4.9%;}
       .tabela.detalhe th:nth-child(3) {width:5%;}
       .tabela.detalhe th:nth-child(4) {width:4.7%;}
       /* Dia e Situacao sempre numa so linha (web e telemovel) */
       .tabela.detalhe td:nth-child(-n+2) {white-space:nowrap; overflow-wrap:normal;}
       /* Observacoes: ultima coluna, alinhada a esquerda */
-      .tabela.detalhe th:last-child {width:24%; font-size:16px;}
+      .tabela.detalhe th:last-child {width:24.9%; font-size:16px;}
       .tabela.detalhe td:last-child {text-align:left;}
+
+      /* Titulo "Detalhe" com o mesmo tamanho da linha do Mes */
+      [data-testid="stExpander"] summary p {font-size:18px !important;}
 
       /* Upload: botao a esquerda, texto a sua direita, centrado verticalmente */
       [data-testid="stFileUploaderDropzone"] {
