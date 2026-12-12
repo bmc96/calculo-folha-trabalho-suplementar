@@ -47,7 +47,9 @@ st.markdown(
       .tabela.detalhe th:nth-child(3),
       .tabela.detalhe th:nth-child(4) {width:66px;}
       /* Observacoes: ultima coluna, mais larga e alinhada a esquerda */
-      .tabela.detalhe th:last-child {width:16%;}
+      /* Pagamentos: tao estreitas quanto o texto permite; o resto fica para Observacoes */
+      .tabela.detalhe th:nth-child(n+5):not(:last-child) {width:54px; padding:6px 1px; font-size:14px;}
+      .tabela.detalhe td:nth-child(n+5):not(:last-child) {padding:6px 3px;}
       .tabela.detalhe td:last-child {text-align:left;}
 
       /* Upload: botao a esquerda, texto a sua direita, centrado verticalmente */
