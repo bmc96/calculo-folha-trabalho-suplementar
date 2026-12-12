@@ -39,17 +39,18 @@ st.markdown(
       .tabela.detalhe td:nth-child(-n+4) {text-align:center;}
       /* Detalhe: so scroll horizontal, sem scroll vertical */
       .tabela-scroll {width:100%; overflow-x:auto; overflow-y:hidden;}
-      .tabela.detalhe {width:1162px; min-width:1162px;}
-      /* Dia e Situacao estreitas, sempre numa so linha (web e telemovel) */
-      .tabela.detalhe th:nth-child(1) {width:44px;}
-      .tabela.detalhe th:nth-child(2) {width:80px;}
+      /* Ocupa a pagina toda; as larguras em % repartem o espaco por todas as colunas */
+      .tabela.detalhe {min-width:1180px;}
+      .tabela.detalhe th:nth-child(n+5) {width:5.25%; padding:6px 1px; font-size:14px;}
+      .tabela.detalhe td:nth-child(n+5) {padding:6px 3px;}
+      .tabela.detalhe th:nth-child(1) {width:3.5%;}
+      .tabela.detalhe th:nth-child(2) {width:7%;}
+      .tabela.detalhe th:nth-child(3) {width:5.5%;}
+      .tabela.detalhe th:nth-child(4) {width:5%;}
+      /* Dia e Situacao sempre numa so linha (web e telemovel) */
       .tabela.detalhe td:nth-child(-n+2) {white-space:nowrap; overflow-wrap:normal;}
-      .tabela.detalhe th:nth-child(3),
-      .tabela.detalhe th:nth-child(4) {width:66px;}
-      /* Observacoes: ultima coluna, mais larga e alinhada a esquerda */
-      /* Pagamentos: tao estreitas quanto o texto permite; o resto fica para Observacoes */
-      .tabela.detalhe th:nth-child(n+5):not(:last-child) {width:54px; padding:6px 1px; font-size:14px;}
-      .tabela.detalhe td:nth-child(n+5):not(:last-child) {padding:6px 3px;}
+      /* Observacoes: ultima coluna, alinhada a esquerda */
+      .tabela.detalhe th:last-child {width:16%; font-size:16px;}
       .tabela.detalhe td:last-child {text-align:left;}
 
       /* Upload: botao a esquerda, texto a sua direita, centrado verticalmente */
