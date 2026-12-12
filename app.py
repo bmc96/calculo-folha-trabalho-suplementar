@@ -37,6 +37,14 @@ st.markdown(
       .tabela.resumo td:nth-child(1) {text-align:left;}
       .tabela.resumo th:nth-child(1) {width:55%;}
       .tabela.detalhe td:nth-child(-n+4) {text-align:center;}
+      /* Telemovel: Codigo mais estreito (2 linhas), mais espaco para os numeros */
+      @media (max-width: 640px) {
+        .tabela.resumo {font-size:14px;}
+        .tabela.resumo th:nth-child(1) {width:42%;}
+        .tabela.resumo th:nth-child(2) {width:19%;}
+        .tabela.resumo th:nth-child(3) {width:16%;}
+        .tabela.resumo td:nth-child(n+2) {white-space:nowrap; overflow-wrap:normal;}
+      }
       /* Detalhe: so scroll horizontal, sem scroll vertical */
       .tabela-scroll {width:100%; overflow-x:auto; overflow-y:hidden;}
       /* Ocupa a pagina toda; as larguras em % repartem o espaco por todas as colunas */
@@ -156,6 +164,8 @@ def tabela_html(df, formatos=None, classe="tabela"):
     """Tabela HTML simples, sem contentor de scroll."""
     formatos = formatos or {}
     def titulo(coluna):
+        if coluna == "% da Taxa Horaria":
+            return "Taxa Horária (%)"
         texto = escape(str(motor.ROTULOS.get(coluna, coluna)))
         # Colunas de pagamento: a percentagem passa para a linha de baixo
         return "<br>".join(texto.rsplit(" ", 1)).replace("DCFE/", "DCFE/<wbr>") if texto.endswith("%") else texto
