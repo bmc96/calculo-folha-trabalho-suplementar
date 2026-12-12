@@ -133,7 +133,10 @@ st.markdown(
       [data-testid="stFileUploaderDropzone"] *:has([data-testid="stFileChip"]) {
         flex: 1 1 auto !important; width: 100% !important; max-width: 100% !important;
       }
-      [data-testid="stFileChip"] {width: 100% !important; height: 52px !important;}
+      [data-testid="stFileChip"] {width: 100% !important; height: 40px !important;}
+      /* Sem "200MB per file"; com ficheiro, margem igual em cima, em baixo e nos lados */
+      [data-testid="stFileUploaderDropzoneInstructions"] {display: none !important;}
+      [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"]) {padding: 11px !important;}
       [data-testid="stFileChipName"] {max-width: none !important;}
       [data-testid="stFileChipDeleteBtn"] {margin-left: auto !important;}
       /* Nome do ficheiro ate junto ao X, sem a linha dos MB */
