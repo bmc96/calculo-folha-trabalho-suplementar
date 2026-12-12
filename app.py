@@ -6,6 +6,7 @@ para evitar reruns desnecessarios no Streamlit Cloud.
 
 from html import escape
 from io import BytesIO
+import re
 
 import pandas as pd
 import streamlit as st
@@ -117,7 +118,7 @@ st.markdown(
       h1 {font-size:32px !important;}
       h3 {font-size:18px !important; font-weight:700 !important;}
       [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {
-        font-size:22px !important; font-weight:700 !important; line-height:1.3 !important;
+        font-size:22px !important; font-weight:400 !important; line-height:1.3 !important;
       }
       [data-testid="stMetric"], [data-testid="stMetric"] > div {gap:0 !important;}
       [data-testid="stMainBlockContainer"] {padding-top:2rem !important;}
@@ -144,9 +145,9 @@ st.title("Cálculo de Trabalho Suplementar")
 st.markdown(
     """
     <div style="font-size:16px;line-height:1.6;opacity:0.85;margin-bottom:16px;">
-      Carregue a Folha de trabalho suplementar (PDF).<br>
-      Caso tenha HRDL, substitua essa indicação pelo tipo de dia em que foi realizado: DN, DC, DS ou FE.<br>
-      Devem ser incluídos na folha os turnos realizados em regime de trabalho extraordinário, mesmo que estejam em escala.
+      Carregue a Folha de Trabalho Suplementar (.pdf).<br>
+      Caso tenha HRDL, substitua pelo tipo de dia em que foi realizado: DN, DC, DS ou FE.<br>
+      Devem ser incluídos na folha os turnos realizados em trabalho extraordinário, mesmo que estejam em escala.
     </div>
     """,
     unsafe_allow_html=True,
@@ -157,7 +158,7 @@ col_pdf, col_espaco, col_taxa = st.columns([1, 1, 1])
 
 with col_pdf:
     upload = st.file_uploader(
-        "Folha de trabalho suplementar (PDF)",
+        "Folha de Trabalho Suplementar",
         type=["pdf"],
         accept_multiple_files=False,
     )
@@ -167,7 +168,7 @@ with col_espaco:
 
 with col_taxa:
     taxa_horaria = st.number_input(
-        "Taxa horária (€) — opcional",
+        "Taxa Horária (€) — opcional",
         min_value=0.0,
         max_value=1000.0,
         value=0.0,
@@ -185,7 +186,21 @@ def hora_decimal_para_texto(valor):
 
 def formato_pt(valor, formato="{:,.2f}"):
     """Formato do recibo de vencimento: 2.213,23 (ponto nos milhares, virgula decimal)."""
-    return formato.format(valor).translate(str.maketrans(",.", ".,"))
+    texto = formato.format(valor).translate(str.maketrans(",.", ".,"))
+    return texto.replace("%", "\u00a0%").replace("€", "\u00a0€")
+
+
+MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho",
+         "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]
+
+
+def mes_extenso(texto):
+    """'09/2026' -> '09/2026 · Setembro de 2026'; outro formato fica como esta."""
+    partes = re.fullmatch(r"\s*(\d{1,2})\s*[/.\- ]\s*(\d{4})\s*", str(texto))
+    if not partes or not 1 <= int(partes[1]) <= 12:
+        return str(texto)
+    mes = int(partes[1])
+    return f"{mes:02d}/{partes[2]} · {MESES[mes - 1]} de {partes[2]}"
 
 
 def tabela_html(df, formatos=None, classe="tabela"):
@@ -193,7 +208,7 @@ def tabela_html(df, formatos=None, classe="tabela"):
     formatos = formatos or {}
     def titulo(coluna):
         if coluna == "% da Taxa Horaria":
-            return "Taxa Horária (%)"
+            return "% da Taxa Horária"
         texto = escape(str(motor.ROTULOS.get(coluna, coluna)))
         # Colunas de pagamento: a percentagem passa para a linha de baixo
         return "<br>".join(texto.rsplit(" ", 1)).replace("DCFE/", "DCFE/<wbr>") if texto.endswith("%") else texto
@@ -245,15 +260,12 @@ if upload is not None:
     
     with col_nome:
         st.markdown(
-            f'<div style="font-size:18px;font-weight:700;line-height:1.25;width:100%;box-sizing:border-box;'
-            f'overflow-wrap:break-word;">'
-            f'{escape(str(cabecalho["nome"]))}</div>'
-            f'<div style="font-size:16px;line-height:1.5;width:100%;box-sizing:border-box;'
-            f'overflow-wrap:break-word;">'
-            f'Cód. {escape(str(cabecalho["cod"]))} · C. Custo {escape(str(cabecalho["ccusto"]))} · '
-            f'{escape(str(cabecalho["cat"]))}</div>'
-            f'<div style="font-size:16px;line-height:1.5;width:100%;box-sizing:border-box;">'
-            f'Mês {escape(str(cabecalho["mes"]))}</div>',
+            f'<div style="font-size:18px;font-weight:700;line-height:1.4;width:100%;box-sizing:border-box;overflow-wrap:break-word;">'
+            f'{escape(str(cabecalho["cod"]))} · {escape(str(cabecalho["nome"]))}</div>'
+            f'<div style="font-size:16px;line-height:1.5;width:100%;box-sizing:border-box;overflow-wrap:break-word;">'
+            f'{escape(str(cabecalho["cat"]))} · C. Custo {escape(str(cabecalho["ccusto"]))}</div>'
+            f'<div style="font-size:16px;line-height:1.5;width:100%;box-sizing:border-box;overflow-wrap:break-word;">'
+            f'{escape(mes_extenso(cabecalho["mes"]))}</div>',
             unsafe_allow_html=True,
         )
     with col_total:
