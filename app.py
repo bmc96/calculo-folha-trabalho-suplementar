@@ -197,7 +197,9 @@ with col_taxa:
         "Taxa Horária (€) — opcional",
         key="taxa_texto",
         on_change=arrumar_taxa,
-        help="Se deixares a 0,00, a coluna Valor (€) e o Total ficam a branco.",
+        help=("Com a taxa a 0,00, a coluna Valor (€) e o Total não são calculados.\n\n"
+              "Os valores são aproximados: o recibo de vencimento usa uma taxa horária "
+              "com mais casas decimais, pelo que podem existir pequenas diferenças."),
     )
     taxa_horaria = ler_taxa(st.session_state.taxa_texto)
     if taxa_horaria is None:
@@ -247,7 +249,7 @@ def tabela_html(df, formatos=None, classe="tabela"):
         for coluna in df.columns:
             valor = linha[coluna]
             if pd.isna(valor):
-                texto = "" if coluna == "Valor (€)" else "—"
+                texto = "-"
             elif coluna in formatos and abs(valor) < 1e-9:
                 texto = "-"
             elif coluna in formatos:
@@ -310,7 +312,7 @@ if upload is not None:
             unsafe_allow_html=True,
         )
     with col_total:
-        st.metric("Total", formato_pt(resumo['Valor (€)'].sum(), "{:,.2f}€") if taxa else "")
+        st.metric("Total", formato_pt(resumo['Valor (€)'].sum(), "{:,.2f}€") if taxa else "-")
     with col_descarregar:
         pass
 
