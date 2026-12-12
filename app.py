@@ -96,10 +96,10 @@ st.markdown(
         white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
       }
       /* Taxa: caixa cinzenta identica a do upload, sem botoes + / - */
-      [data-testid="stNumberInputContainer"] {
+      [data-testid="stTextInputRootElement"] {
         height: 64px !important; display: flex !important; align-items: center !important;
       }
-      [data-testid="stNumberInputField"] {
+      [data-testid="stTextInput"] input {
         width: 100% !important; height: 60px !important; min-height: 0 !important;
         line-height: 60px !important; margin: 0 !important; padding: 0 12px !important;
         font-size: 20px !important; text-align: left !important;
@@ -124,19 +124,18 @@ st.markdown(
       [data-testid="stMainBlockContainer"] {padding-top:2rem !important;}
       @media (max-width: 640px) {h1 {font-size:26px !important;}}
       /* "Press Enter to apply": a direita, centrado na caixa da taxa */
-      [data-testid="stNumberInput"] div:has(> [data-testid="InputInstructions"]) {
+      [data-testid="stTextInput"] div:has(> [data-testid="InputInstructions"]) {
         top: auto !important; bottom: 0 !important; left: auto !important; right: 12px !important;
         height: 64px !important; display: flex !important; align-items: center !important;
       }
-      [data-testid="stNumberInput"] [data-testid="InputInstructions"] {position: static !important;}
+      [data-testid="stTextInput"] [data-testid="InputInstructions"] {position: static !important;}
       /* Ficheiro carregado: ocupa quase toda a caixa, com o X na ponta direita */
       [data-testid="stFileUploaderDropzone"] *:has([data-testid="stFileChip"]) {
         flex: 1 1 auto !important; width: 100% !important; max-width: 100% !important;
       }
-      [data-testid="stFileChip"] {width: 100% !important; height: 40px !important;}
-      /* Sem "200MB per file"; com ficheiro, margem igual em cima, em baixo e nos lados */
+      [data-testid="stFileChip"] {width: 100% !important; height: 52px !important;}
+      /* Sem "200MB per file" */
       [data-testid="stFileUploaderDropzoneInstructions"] {display: none !important;}
-      [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"]) {padding: 11px !important;}
       [data-testid="stFileChipName"] {max-width: none !important;}
       [data-testid="stFileChipDeleteBtn"] {margin-left: auto !important;}
       /* Nome do ficheiro ate junto ao X, sem a linha dos MB */
@@ -163,6 +162,18 @@ st.markdown(
 )
 
 # wrap=True (por omissao) faz as colunas passarem para a linha de baixo no telemovel.
+def ler_taxa(texto):
+    """'20,5', '20.5' ou '1.000,00 €' -> numero entre 0 e 1000; None se for invalido."""
+    texto = texto.replace("€", "").replace(" ", "")
+    if "," in texto:
+        texto = texto.replace(".", "").replace(",", ".")
+    try:
+        valor = float(texto or 0)
+    except ValueError:
+        return None
+    return valor if 0 <= valor <= 1000 else None
+
+
 col_pdf, col_espaco, col_taxa = st.columns([1, 1, 1])
 
 with col_pdf:
@@ -176,15 +187,22 @@ with col_espaco:
     pass
 
 with col_taxa:
-    taxa_horaria = st.number_input(
+    def arrumar_taxa():
+        valor = ler_taxa(st.session_state.taxa_texto)
+        if valor is not None:
+            st.session_state.taxa_texto = f"{valor:.2f}".replace(".", ",")
+
+    st.session_state.setdefault("taxa_texto", "0,00")
+    st.text_input(
         "Taxa Horária (€) — opcional",
-        min_value=0.0,
-        max_value=1000.0,
-        value=0.0,
-        step=0.01,
-        format="%.2f",
-        help="Se deixares a 0,00, os valores (€) ficam em branco no Excel.",
+        key="taxa_texto",
+        on_change=arrumar_taxa,
+        help="Se deixares a 0,00, a coluna Valor (€) e o Total ficam a branco.",
     )
+    taxa_horaria = ler_taxa(st.session_state.taxa_texto)
+    if taxa_horaria is None:
+        st.error("Taxa inválida. Escreva um valor como 20,00.")
+        taxa_horaria = 0.0
 
 
 def hora_decimal_para_texto(valor):
@@ -229,7 +247,7 @@ def tabela_html(df, formatos=None, classe="tabela"):
         for coluna in df.columns:
             valor = linha[coluna]
             if pd.isna(valor):
-                texto = "—"
+                texto = "" if coluna == "Valor (€)" else "—"
             elif coluna in formatos and abs(valor) < 1e-9:
                 texto = "-"
             elif coluna in formatos:
@@ -292,7 +310,7 @@ if upload is not None:
             unsafe_allow_html=True,
         )
     with col_total:
-        st.metric("Total", formato_pt(resumo['Valor (€)'].sum(), "{:,.2f}€") if taxa else "—")
+        st.metric("Total", formato_pt(resumo['Valor (€)'].sum(), "{:,.2f}€") if taxa else "")
     with col_descarregar:
         pass
 
