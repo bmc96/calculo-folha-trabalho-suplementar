@@ -71,7 +71,7 @@ class Compensacao(NamedTuple):
 
 
 COMPENSACOES = [
-    Compensacao(4253, "Trab. Supl. DN 200% Compensação", 0.25, 2.00, (4543, 4553, 4563, 4573, 4643, 4653)),
+    Compensacao(4253, "Trab. Supl. DN 200% Compensação", 0.25, 2.00, (4543, 4553, 4563, 4573)),  # FE (4643/4653) nao tem compensacao
     Compensacao(4656, "Trab. Supl. DC/Fer. Diurno 200% Comp.", 0.50, 2.00, (4616,)),
     Compensacao(4663, "Trab. Supl. DC Diurno 200% Comp.", 0.50, 2.00, (4583,)),
     Compensacao(4666, "Trab. Supl. DC/Fer. Noct. 250% Comp.", 0.50, 2.50, (4578,)),
